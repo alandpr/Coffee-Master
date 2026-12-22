@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Coffee Master v14.1</title>
+    <title>Coffee Master v14.2</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" id="meta-tema" content="#14100D">
     <script>try { document.documentElement.setAttribute('data-tema', localStorage.getItem('cm_tema') || 'escuro'); } catch(e) { document.documentElement.setAttribute('data-tema', 'escuro'); }</script>
@@ -224,11 +224,29 @@
         .btn-sec { background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; font-weight: 800; color: var(--text); font-size: 14px; width: 100%; }
         .btn-sec-ico { width: 44px; height: 44px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--brand); flex-shrink: 0; }
         .btn-sec-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        /* Fotos do pacote: frente e verso */
+        .foto-box { margin-bottom: 8px; }
+        .foto-preview { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: var(--card-2); border: 1px solid var(--line-2); border-radius: 14px; }
+        .foto-info { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+        .foto-ajuda { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+        .foto-remover { margin-top: 6px; width: 100%; padding: 10px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); color: var(--text); font-weight: 800; font-size: 12px; cursor: pointer; }
+        .foto-detalhes { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px; }
+        .foto-figura { margin: 0; text-align: center; }
+        .foto-botao { padding: 0; border: none; background: transparent; cursor: zoom-in; }
+        .foto-detalhe-img { width: 176px; height: 176px; object-fit: contain; background: var(--card-2); border-radius: 16px; border: 2px solid var(--line); }
+        .foto-detalhes.duas .foto-detalhe-img { width: 132px; height: 176px; }
+        .foto-legenda { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: var(--brand); margin-top: 6px; }
+        .zoom-caixa { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 96vw; max-height: 97vh; overflow-y: auto; padding: 8px 0; }
+        #img-ampliada { max-width: 95vw; max-height: 76vh; object-fit: contain; border-radius: 16px; border: 2px solid var(--brand); }
+        .zoom-rotulo { color: #fff; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; }
+        .zoom-alternar { display: flex; gap: 8px; }
+        .zoom-alternar button, .zoom-fechar { padding: 12px 22px; border-radius: 14px; background: #2B231D; border: 1px solid #4A3C31; color: #F2E8DA; font-weight: 900; font-size: 14px; cursor: pointer; }
+        .zoom-alternar button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
     </style>
 </head>
 <body class="p-3 max-w-lg mx-auto">
     <!-- MODAIS -->
-    <div id="modal-zoom" class="hidden" onclick="this.classList.add('hidden')"><img id="img-ampliada" class="max-w-[95%] max-h-[85%] rounded-2xl border-2 border-amber-500 shadow-2xl"></div>
+    <div id="modal-zoom" class="hidden" onclick="fecharZoomFoto()" role="dialog" aria-modal="true" aria-label="Foto ampliada do pacote"><div class="zoom-caixa" onclick="event.stopPropagation()"><img id="img-ampliada" alt="Foto ampliada do pacote" decoding="async"><div id="zoom-rotulo" class="zoom-rotulo" aria-live="polite"></div><div id="zoom-alternar" class="zoom-alternar hidden"><button type="button" id="zoom-btn-frente" onclick="mostrarFotoZoom('frente')">Frente</button><button type="button" id="zoom-btn-verso" onclick="mostrarFotoZoom('verso')">Verso</button></div><button type="button" class="zoom-fechar" onclick="fecharZoomFoto()" aria-label="Fechar foto ampliada">✕ Fechar</button></div></div>
     <div id="modal-detalhes" class="hidden" onclick="fecharDetalhes()"><div class="card w-full max-w-sm mx-auto border-amber-500 shadow-[0_0_50px_rgba(245,158,11,0.1)]" onclick="event.stopPropagation()"><h3 class="text-amber-500 font-black italic uppercase text-xl mb-4 text-center">Ficha Técnica</h3><div id="detalhes-content" class="space-y-4 text-left"></div><button class="btn-gold w-full mt-8" onclick="fecharDetalhes()">VOLTAR</button></div></div>
     <div id="admin-user-details" class="hidden"><div class="card w-full max-w-md mx-auto border-amber-600 bg-black h-[90vh] flex flex-col"><div class="flex justify-between items-center mb-4"><h3 id="adm-u-nick" class="text-amber-500 font-black italic uppercase text-xl">Usuário</h3><button onclick="document.getElementById('admin-user-details').classList.add('hidden')" class="text-zinc-500 font-bold">X</button></div><div id="adm-u-content" class="space-y-6 overflow-y-auto flex-1 pr-1 no-scrollbar"></div><button class="btn-gold w-full mt-4" onclick="document.getElementById('admin-user-details').classList.add('hidden')">VOLTAR</button></div></div>
 
@@ -265,7 +283,7 @@
 
             <div class="flex gap-2 items-center mb-4"><input type="text" id="search-g" oninput="loadG()" class="bg-black border border-zinc-800 p-3 rounded-xl flex-1 min-w-0 text-xs uppercase" style="margin-bottom:0" placeholder="FILTRAR POR NOME, PRODUTOR, TORREFAÇÃO, VARIETADE, ALTITUDE..."><button class="btn-novo" onclick="abrirForm('g')">+ Novo</button></div>
             <div id="list-g" class="space-y-3"></div>
-            <div id="form-g" class="form-screen hidden"><div class="max-w-lg mx-auto"><div class="flex items-center gap-3 mb-4"><button class="btn-voltar" onclick="cancelEdit('g')" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="form-g-titulo" class="text-lg font-black">Novo grão</h2></div><div class="card p-4"><span class="label-gold mt-0">Produtor</span><input type="text" id="g-prod"><span class="label-gold">Grão</span><input type="text" id="g-nome"><div class="flex gap-2"><div class="flex-1"><span class="label-gold">Variedade</span><input type="text" id="g-variedade"></div><div class="flex-1"><span class="label-gold">Processo</span><input type="text" id="g-processo"></div></div><div class="flex gap-2"><div class="flex-1"><span class="label-gold">Torrefação</span><input type="text" id="g-torrefacao"></div><div class="flex-1"><span class="label-gold">Altitude</span><input type="text" id="g-altitude"></div></div><div class="flex gap-2"><div class="flex-1"><span class="label-gold">Torra</span><select id="g-torra"><option value=""></option><option>CLARA</option><option>MÉDIA-CLARA</option><option>MÉDIA</option><option>MÉDIA-ESCURA</option><option>ESCURA</option></select></div><div class="flex-1"><span class="label-gold">DATA TORRA</span><input type="date" id="g-data"></div></div><div class="flex gap-2"><div class="flex-1"><span class="label-gold">Aberto em</span><input type="date" id="g-aberto"></div><div class="flex-1 flex items-end pb-1"><span class="text-[10px] text-zinc-500 font-bold">Data em que o pacote foi aberto (opcional). Ideal consumir em até 30 dias.</span></div></div><span class="label-gold">Notas Sensoriais</span><textarea id="g-notas" rows="2"></textarea><span class="label-gold">Foto</span><input type="file" id="g-photo-input" accept="image/*" class="text-[10px] bg-transparent border-dashed border-zinc-700 p-2"><div class="flex items-center justify-between gap-3 mt-4"><span class="text-xs font-bold text-zinc-500">Café acabou</span><button type="button" id="g-acabou" class="switch" onclick="this.classList.toggle('on')" aria-label="Café acabou"></button></div><div id="g-edit-actions" class="hidden flex gap-2 mt-4"><button class="btn-gold flex-1 mt-0" onclick="saveG()">Atualizar</button><button class="bg-zinc-800 text-zinc-400 font-black py-4 px-4 rounded-xl flex-[0.3]" onclick="cancelEdit('g')">X</button></div><button class="btn-gold w-full mt-4" onclick="saveG()" id="g-btn-main">Salvar Grão</button></div></div></div>
+            <div id="form-g" class="form-screen hidden"><div class="max-w-lg mx-auto"><div class="flex items-center gap-3 mb-4"><button class="btn-voltar" onclick="cancelEdit('g')" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="form-g-titulo" class="text-lg font-black">Novo grão</h2></div><div class="card p-4"><span class="label-gold mt-0">Produtor</span><input type="text" id="g-prod"><span class="label-gold">Grão</span><input type="text" id="g-nome"><div class="flex gap-2"><div class="flex-1"><span class="label-gold">Variedade</span><input type="text" id="g-variedade"></div><div class="flex-1"><span class="label-gold">Processo</span><input type="text" id="g-processo"></div></div><div class="flex gap-2"><div class="flex-1"><span class="label-gold">Torrefação</span><input type="text" id="g-torrefacao"></div><div class="flex-1"><span class="label-gold">Altitude</span><input type="text" id="g-altitude"></div></div><div class="flex gap-2"><div class="flex-1"><span class="label-gold">Torra</span><select id="g-torra"><option value=""></option><option>CLARA</option><option>MÉDIA-CLARA</option><option>MÉDIA</option><option>MÉDIA-ESCURA</option><option>ESCURA</option></select></div><div class="flex-1"><span class="label-gold">DATA TORRA</span><input type="date" id="g-data"></div></div><div class="flex gap-2"><div class="flex-1"><span class="label-gold">Aberto em</span><input type="date" id="g-aberto"></div><div class="flex-1 flex items-end pb-1"><span class="text-[10px] text-zinc-500 font-bold">Data em que o pacote foi aberto (opcional). Ideal consumir em até 30 dias.</span></div></div><span class="label-gold">Notas Sensoriais</span><textarea id="g-notas" rows="2"></textarea><div class="grid grid-cols-2 gap-3"><div><label class="label-gold" for="g-photo-input">Foto da frente</label><div id="g-foto-frente-box" class="foto-box hidden"><img id="g-foto-frente-preview" class="foto-preview" alt="Prévia da foto da frente do pacote" decoding="async"><div id="g-foto-frente-info" class="foto-info" aria-live="polite"></div><button type="button" class="foto-remover" onclick="removerFotoGrao('frente')">Remover frente</button></div><input type="file" id="g-photo-input" accept="image/*" onchange="escolherFotoGrao('frente', this)" aria-describedby="g-foto-frente-ajuda" class="text-[10px] bg-transparent border-dashed border-zinc-700 p-2"><div id="g-foto-frente-ajuda" class="foto-ajuda">Principal, aparece na lista. Opcional.</div></div><div><label class="label-gold" for="g-photo-verso-input">Foto do verso</label><div id="g-foto-verso-box" class="foto-box hidden"><img id="g-foto-verso-preview" class="foto-preview" alt="Prévia da foto do verso do pacote" decoding="async"><div id="g-foto-verso-info" class="foto-info" aria-live="polite"></div><button type="button" class="foto-remover" onclick="removerFotoGrao('verso')">Remover verso</button></div><input type="file" id="g-photo-verso-input" accept="image/*" onchange="escolherFotoGrao('verso', this)" aria-describedby="g-foto-verso-ajuda" class="text-[10px] bg-transparent border-dashed border-zinc-700 p-2"><div id="g-foto-verso-ajuda" class="foto-ajuda">Opcional, para pacote com informações atrás.</div></div></div><div class="foto-ajuda mt-2">Cada foto é reduzida automaticamente para caber no cadastro, sem cortar o pacote e mantendo o rótulo legível.</div><div class="flex items-center justify-between gap-3 mt-4"><span class="text-xs font-bold text-zinc-500">Café acabou</span><button type="button" id="g-acabou" class="switch" onclick="this.classList.toggle('on')" aria-label="Café acabou"></button></div><div id="g-edit-actions" class="hidden flex gap-2 mt-4"><button class="btn-gold flex-1 mt-0" onclick="saveG()">Atualizar</button><button class="bg-zinc-800 text-zinc-400 font-black py-4 px-4 rounded-xl flex-[0.3]" onclick="cancelEdit('g')">X</button></div><button class="btn-gold w-full mt-4" onclick="saveG()" id="g-btn-main">Salvar Grão</button></div></div></div>
         </div>
 
         <div id="tab-receitas" class="hidden"><div class="flex gap-2 items-center mb-3"><input type="text" id="search-r" oninput="filtrarR()" class="bg-black border border-zinc-800 p-3 rounded-xl flex-1 min-w-0 text-xs uppercase" style="margin-bottom:0" placeholder="BUSCAR POR NOME, MÉTODO OU AUTOR..."><button class="btn-sec-ico" onclick="abrirImportar()" aria-label="Importar receita"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg></button><button class="btn-novo" onclick="abrirForm('r')">+ Nova</button></div><div id="chips-metodo" class="chips-row" onclick="chipClick(event)"></div><div id="list-r" class="space-y-3"></div><div id="form-r" class="form-screen hidden"><div class="max-w-lg mx-auto"><div class="flex items-center gap-3 mb-4"><button class="btn-voltar" onclick="cancelEdit('r')" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="form-r-titulo" class="text-lg font-black">Nova receita</h2></div><div class="card p-4"><span class="label-gold mt-0">Nome</span><input type="text" id="r-nome"><div class="flex items-center justify-between"><span class="label-gold">Método</span><button type="button" class="link-btn" onclick="abrirEquip()">Gerenciar</button></div><input type="hidden" id="r-metodo" value=""><input type="hidden" id="r-fonte" value=""><div id="r-metodo-grid" onclick="metodoClick(event)"></div><div id="r-metodo-novo-box" class="hidden atk-row mt-3"><input type="text" id="r-metodo-novo" placeholder="NOME DO NOVO MÉTODO"><div id="r-novo-cats" class="flex flex-wrap gap-2 mt-2"></div><div class="flex gap-2 mt-3"><button type="button" class="btn-novo flex-1" onclick="adicionarMetodo('form')">Adicionar</button><button type="button" class="btn-mini" style="width:44px;height:44px" onclick="ocultarNovoMetodo()">✕</button></div></div><div class="prep-duo mt-3" style="border:1px solid var(--line);border-radius:18px">
@@ -478,12 +496,12 @@
         function renderG(data) {
             let h = '';
             data.forEach(i => {
-                const img = imgSegura(i.photo);
+                const img = imgSegura(i.photo), temFotoFrente = fotoValida(i.photo);
                 const partes = [i.prod, i.variedade, i.processo];
                 if(i.owner_uid !== currentUser.uid) partes.push('@' + (i.owner_nick || 'Mestre'));
                 let meta = partes.filter(Boolean).map(escH).join(' · ');
                 if(i.torra) meta = (meta ? meta + ' · ' : '') + torraDots(i.torra) + escH(i.torra);
-                h += '<div class="rl-row"' + (i.acabou ? ' style="opacity:.55"' : '') + '><div class="rl-main" onclick="abrirDetalhesG(\'' + i.id + '\')"><img src="' + img + '" class="rl-thumb" alt=""><div class="min-w-0 flex-1"><div class="rl-nome">' + escH(i.nome || '--') + '</div><div class="rl-meta">' + (meta || '--') + '</div>' + badgeFresco(i) + badgeAberto(i) + '</div></div></div>';
+                h += '<div class="rl-row"' + (i.acabou ? ' style="opacity:.55"' : '') + '><div class="rl-main" onclick="abrirDetalhesG(\'' + i.id + '\')"><img src="' + img + '" class="rl-thumb" alt="' + (temFotoFrente ? escH('Foto da frente do pacote de ' + (i.nome || 'café')) : '') + '" loading="lazy" decoding="async"><div class="min-w-0 flex-1"><div class="rl-nome">' + escH(i.nome || '--') + '</div><div class="rl-meta">' + (meta || '--') + '</div>' + badgeFresco(i) + badgeAberto(i) + '</div></div></div>';
             });
             document.getElementById('list-g').innerHTML = h ? '<div class="rl">' + h + '</div>' : '<div class="text-center p-10 text-zinc-500 font-black uppercase italic">Nenhum grão encontrado</div>';
         }
@@ -601,12 +619,188 @@
             </div>`;
         }
 
-        async function processImage(file) { return new Promise((res) => { const r = new FileReader(); r.onload = (e) => { const img = new Image(); img.onload = () => { const cv = document.createElement('canvas'); cv.width = 600; cv.height = 600; cv.getContext('2d').drawImage(img, (img.width-Math.min(img.width,img.height))/2, (img.height-Math.min(img.width,img.height))/2, Math.min(img.width,img.height), Math.min(img.width,img.height), 0, 0, 600, 600); res(cv.toDataURL('image/jpeg', 0.8)); }; img.src = e.target.result; }; r.readAsDataURL(file); }); }
-        async function saveG() { const file = document.getElementById('g-photo-input').files[0]; const orig = editIds.g ? localData.g.find(x => x.id === editIds.g) : null; const d = { prod: document.getElementById('g-prod').value.toUpperCase(), nome: document.getElementById('g-nome').value.toUpperCase(), variedade: document.getElementById('g-variedade').value.toUpperCase(), processo: document.getElementById('g-processo').value.toUpperCase(), torrefacao: document.getElementById('g-torrefacao').value.toUpperCase(), torra: document.getElementById('g-torra').value, altitude: document.getElementById('g-altitude').value, data: document.getElementById('g-data').value, aberto: document.getElementById('g-aberto').value, notas: document.getElementById('g-notas').value.toUpperCase(), acabou: document.getElementById('g-acabou').classList.contains('on'), owner_uid: orig ? orig.owner_uid : currentUser.uid, owner_nick: orig ? orig.owner_nick : userProfile.nick, visibilidade: orig ? orig.visibilidade : (userProfile.type === 'pessoal' ? 'privado' : 'publico'), ts: firebase.firestore.FieldValue.serverTimestamp() }; if(file) d.photo = await processImage(file); if(editIds.g) await db.collection('cafes').doc(editIds.g).update(d); else await db.collection('cafes').add(d); cancelEdit('g'); loadG(); }
+        /* ===== Fotos do pacote: frente (campo photo) e verso (campo fotoVerso) =====
+           Grãos antigos só têm photo: ela é a frente, sem migração.
+           Cada foto nova é reduzida mirando um alvo em base64 (frente ~220 mil
+           caracteres, verso ~300 mil, para o texto do rótulo continuar legível),
+           com teto por foto e teto da soma bem abaixo do limite de ~1 MB do
+           documento no Firestore. Foto não mexida na edição não é regravada. */
+        const FOTO_ALVO = { frente: 220000, verso: 300000 };
+        const FOTO_TETO = { frente: 260000, verso: 320000 };
+        const FOTO_LIMITE_SOMA = 600000;
+        let fotosForm = { frente: { src: null, alterada: false }, verso: { src: null, alterada: false } };
+        let fotoProcessando = 0, salvandoGrao = false;
+        function fotoKB(src) { return src ? Math.max(1, Math.round(src.length / 1024)) : 0; }
+        function estadoFotoInicial(grao) {
+            return {
+                frente: { src: (grao && fotoValida(grao.photo)) ? grao.photo : null, alterada: false },
+                verso: { src: (grao && fotoValida(grao.fotoVerso)) ? grao.fotoVerso : null, alterada: false }
+            };
+        }
+        function comFotoForm(estado, lado, src) {
+            const novo = { frente: { src: estado.frente.src, alterada: estado.frente.alterada }, verso: { src: estado.verso.src, alterada: estado.verso.alterada } };
+            novo[lado] = { src: src || null, alterada: true };
+            return novo;
+        }
+        function camposFotoParaSalvar(estado) {
+            const campos = {};
+            if(estado.frente.alterada) campos.photo = estado.frente.src || '';
+            if(estado.verso.alterada) campos.fotoVerso = estado.verso.src || '';
+            return campos;
+        }
+        function somaFotosEstado(estado, lado, src) {
+            let soma = 0;
+            ['frente', 'verso'].forEach(l => { const v = (l === lado) ? src : estado[l].src; if(v) soma += v.length; });
+            return soma;
+        }
+        function atualizarFotoForm(lado) {
+            const estado = fotosForm[lado];
+            const box = document.getElementById('g-foto-' + lado + '-box');
+            const preview = document.getElementById('g-foto-' + lado + '-preview');
+            const info = document.getElementById('g-foto-' + lado + '-info');
+            if(!box || !preview || !info) return;
+            if(estado.src) {
+                preview.src = estado.src;
+                info.textContent = (estado.alterada ? 'Foto pronta' : 'Foto atual') + ' · ~' + fotoKB(estado.src) + ' KB';
+                box.classList.remove('hidden');
+            } else {
+                preview.removeAttribute('src');
+                info.textContent = '';
+                box.classList.add('hidden');
+            }
+        }
+        function definirFotosForm(grao) {
+            fotosForm = estadoFotoInicial(grao);
+            ['g-photo-input', 'g-photo-verso-input'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+            atualizarFotoForm('frente');
+            atualizarFotoForm('verso');
+        }
+        function passosFoto(lado) {
+            // Do maior/mais nítido para o menor: primeiro qualidade, depois dimensão,
+            // para o verso manter o texto do rótulo legível o máximo possível.
+            if(lado === 'verso') return [
+                { maxDim: 1280, qualidade: 0.86 }, { maxDim: 1280, qualidade: 0.80 },
+                { maxDim: 1152, qualidade: 0.82 }, { maxDim: 1152, qualidade: 0.76 },
+                { maxDim: 1024, qualidade: 0.80 }, { maxDim: 1024, qualidade: 0.72 },
+                { maxDim: 896, qualidade: 0.76 }, { maxDim: 896, qualidade: 0.68 },
+                { maxDim: 768, qualidade: 0.72 }, { maxDim: 768, qualidade: 0.64 },
+                { maxDim: 640, qualidade: 0.68 }, { maxDim: 640, qualidade: 0.60 }
+            ];
+            return [
+                { maxDim: 1024, qualidade: 0.86 }, { maxDim: 1024, qualidade: 0.80 },
+                { maxDim: 896, qualidade: 0.82 }, { maxDim: 896, qualidade: 0.74 },
+                { maxDim: 768, qualidade: 0.80 }, { maxDim: 768, qualidade: 0.70 },
+                { maxDim: 640, qualidade: 0.74 }, { maxDim: 640, qualidade: 0.64 },
+                { maxDim: 512, qualidade: 0.68 }, { maxDim: 512, qualidade: 0.58 }
+            ];
+        }
+        function carregarImagemArquivo(file) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Não foi possível abrir essa imagem. Tente outra foto.')); };
+                img.src = url;
+            });
+        }
+        async function processImage(file, lado) {
+            if(!file || !/^image\//.test(file.type || '')) throw new Error('Escolha um arquivo de imagem para a foto do pacote.');
+            if(file.size > 30 * 1024 * 1024) throw new Error('Essa foto é grande demais para processar no celular. Tente uma foto menor.');
+            const img = await carregarImagemArquivo(file);
+            if(!img.width || !img.height) throw new Error('Não foi possível ler o tamanho dessa foto. Tente outra imagem.');
+            const alvo = FOTO_ALVO[lado] || FOTO_ALVO.frente;
+            const teto = FOTO_TETO[lado] || FOTO_TETO.frente;
+            let menor = null;
+            for(const passo of passosFoto(lado)) {
+                const escala = Math.min(1, passo.maxDim / Math.max(img.width, img.height));
+                const cv = document.createElement('canvas');
+                cv.width = Math.max(1, Math.round(img.width * escala));
+                cv.height = Math.max(1, Math.round(img.height * escala));
+                const ctx = cv.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, cv.width, cv.height);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, 0, 0, cv.width, cv.height);
+                const src = cv.toDataURL('image/jpeg', passo.qualidade);
+                if(!menor || src.length < menor.length) menor = src;
+                if(src.length <= alvo) return src;
+            }
+            if(menor && menor.length <= teto) return menor;
+            throw new Error('Mesmo reduzindo, essa foto ficou grande demais para o cadastro. Tente fotografar o pacote mais de perto, com fundo simples, ou recorte a foto antes de enviar.');
+        }
+        async function escolherFotoGrao(lado, input) {
+            const file = input.files && input.files[0];
+            if(!file) return;
+            fotoProcessando++;
+            input.disabled = true;
+            const info = document.getElementById('g-foto-' + lado + '-info');
+            const box = document.getElementById('g-foto-' + lado + '-box');
+            if(info && box) { info.textContent = 'Reduzindo a foto...'; box.classList.remove('hidden'); }
+            try {
+                const src = await processImage(file, lado);
+                if(somaFotosEstado(fotosForm, lado, src) > FOTO_LIMITE_SOMA) {
+                    throw new Error('As duas fotos juntas ficaram grandes demais para o cadastro. Troque ou remova a outra foto e tente de novo.');
+                }
+                fotosForm = comFotoForm(fotosForm, lado, src);
+            } catch(e) {
+                alert(e && e.message ? e.message : 'Não foi possível usar essa foto. Tente outra imagem.');
+            } finally {
+                fotoProcessando--;
+                input.disabled = false;
+                input.value = '';
+                atualizarFotoForm(lado);
+            }
+        }
+        function removerFotoGrao(lado) {
+            fotosForm = comFotoForm(fotosForm, lado, null);
+            const input = document.getElementById(lado === 'verso' ? 'g-photo-verso-input' : 'g-photo-input');
+            if(input) input.value = '';
+            atualizarFotoForm(lado);
+        }
+        async function saveG() {
+            if(salvandoGrao) return;
+            if(fotoProcessando > 0) { alert('Aguarde a foto terminar de reduzir e tente salvar de novo.'); return; }
+            if((fotosForm.frente.alterada || fotosForm.verso.alterada) && somaFotosEstado(fotosForm) > FOTO_LIMITE_SOMA) {
+                alert('As duas fotos juntas ficaram grandes demais para o cadastro. Troque ou remova uma delas antes de salvar.');
+                return;
+            }
+            const orig = editIds.g ? localData.g.find(x => x.id === editIds.g) : null;
+            const d = {
+                prod: document.getElementById('g-prod').value.toUpperCase(),
+                nome: document.getElementById('g-nome').value.toUpperCase(),
+                variedade: document.getElementById('g-variedade').value.toUpperCase(),
+                processo: document.getElementById('g-processo').value.toUpperCase(),
+                torrefacao: document.getElementById('g-torrefacao').value.toUpperCase(),
+                torra: document.getElementById('g-torra').value,
+                altitude: document.getElementById('g-altitude').value,
+                data: document.getElementById('g-data').value,
+                aberto: document.getElementById('g-aberto').value,
+                notas: document.getElementById('g-notas').value.toUpperCase(),
+                acabou: document.getElementById('g-acabou').classList.contains('on'),
+                owner_uid: orig ? orig.owner_uid : currentUser.uid,
+                owner_nick: orig ? orig.owner_nick : userProfile.nick,
+                visibilidade: orig ? orig.visibilidade : (userProfile.type === 'pessoal' ? 'privado' : 'publico'),
+                ts: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            Object.assign(d, camposFotoParaSalvar(fotosForm));
+            salvandoGrao = true;
+            try {
+                if(editIds.g) await db.collection('cafes').doc(editIds.g).update(d);
+                else await db.collection('cafes').add(d);
+            } catch(e) {
+                alert('Não foi possível salvar o grão: ' + (e && e.message ? e.message : 'erro desconhecido') + '. Confira a conexão e tente de novo; nada foi apagado do formulário.');
+                return;
+            } finally {
+                salvandoGrao = false;
+            }
+            cancelEdit('g');
+            loadG();
+        }
 
-        function editG(id) { const i = localData.g.find(x => x.id === id); if(!i) return; editIds.g = id; document.getElementById('g-prod').value = i.prod; document.getElementById('g-nome').value = i.nome; document.getElementById('g-variedade').value = i.variedade; document.getElementById('g-processo').value = i.processo || ''; document.getElementById('g-torrefacao').value = i.torrefacao || ''; document.getElementById('g-torra').value = i.torra || ''; document.getElementById('g-altitude').value = i.altitude || ''; document.getElementById('g-data').value = i.data || ''; document.getElementById('g-aberto').value = i.aberto || ''; document.getElementById('g-notas').value = i.notas || ''; document.getElementById('g-acabou').classList.toggle('on', !!i.acabou); document.getElementById('g-edit-actions').classList.remove('hidden'); document.getElementById('g-btn-main').classList.add('hidden'); abrirForm('g', true); }
-        function cancelEdit(t) { editIds[t] = null; fecharForm(t); if(t === 'g') document.getElementById('g-acabou').classList.remove('on'); document.getElementById(t+'-edit-actions').classList.add('hidden'); document.getElementById(t+'-btn-main').classList.remove('hidden'); document.querySelectorAll('#form-'+t+' input, #form-'+t+' select, #form-'+t+' textarea').forEach(el => el.value = ""); document.getElementById('ataques-container').innerHTML = ''; }
-        function abrirForm(t, editando) { const f = document.getElementById('form-' + t); f.classList.remove('hidden'); f.scrollTop = 0; document.getElementById('form-' + t + '-titulo').innerText = (t === 'g' ? (editando ? 'Editar grão' : 'Novo grão') : (editando ? 'Editar receita' : 'Nova receita')); if(t === 'r' && !editando) { setMetodoForm(''); novaReceitaPadrao(); } }
+        function editG(id) { const i = localData.g.find(x => x.id === id); if(!i) return; editIds.g = id; document.getElementById('g-prod').value = i.prod || ''; document.getElementById('g-nome').value = i.nome || ''; document.getElementById('g-variedade').value = i.variedade || ''; document.getElementById('g-processo').value = i.processo || ''; document.getElementById('g-torrefacao').value = i.torrefacao || ''; document.getElementById('g-torra').value = i.torra || ''; document.getElementById('g-altitude').value = i.altitude || ''; document.getElementById('g-data').value = i.data || ''; document.getElementById('g-aberto').value = i.aberto || ''; document.getElementById('g-notas').value = i.notas || ''; document.getElementById('g-acabou').classList.toggle('on', !!i.acabou); definirFotosForm(i); document.getElementById('g-edit-actions').classList.remove('hidden'); document.getElementById('g-btn-main').classList.add('hidden'); abrirForm('g', true); }
+        function cancelEdit(t) { editIds[t] = null; fecharForm(t); if(t === 'g') { document.getElementById('g-acabou').classList.remove('on'); definirFotosForm(null); } document.getElementById(t+'-edit-actions').classList.add('hidden'); document.getElementById(t+'-btn-main').classList.remove('hidden'); document.querySelectorAll('#form-'+t+' input, #form-'+t+' select, #form-'+t+' textarea').forEach(el => el.value = ""); document.getElementById('ataques-container').innerHTML = ''; }
+        function abrirForm(t, editando) { const f = document.getElementById('form-' + t); f.classList.remove('hidden'); f.scrollTop = 0; document.getElementById('form-' + t + '-titulo').innerText = (t === 'g' ? (editando ? 'Editar grão' : 'Novo grão') : (editando ? 'Editar receita' : 'Nova receita')); if(t === 'g' && !editando) definirFotosForm(null); if(t === 'r' && !editando) { setMetodoForm(''); novaReceitaPadrao(); } }
         function fecharForm(t) { document.getElementById('form-' + t).classList.add('hidden'); }
         async function del(c, id, n) { if(confirm(`Excluir ${n}?`)) { await db.collection(c).doc(id).delete(); loadG(); loadR(); loadDiario(); if(!document.getElementById('admin-user-details').classList.contains('hidden')) { loadAdmin(); document.getElementById('admin-user-details').classList.add('hidden'); } } }
         function handleFocus(el) { if(el.value === "--") el.value = ""; el.select(); }
@@ -888,7 +1082,8 @@
         const ICONES = {"xicara": "<path class=\"f\" d=\"M10 20 H32 V30 Q32 38 24 38 H18 Q10 38 10 30 Z\"/><path class=\"l\" d=\"M10 20 H32 V30 Q32 38 24 38 H18 Q10 38 10 30 Z\"/><path class=\"l\" d=\"M32 22 H35 Q39 22 39 26 Q39 30 35 30 H32\"/><path class=\"l\" d=\"M7 43 H35\"/><path class=\"l\" d=\"M16 8 Q13 12 16 15\"/><path class=\"l\" d=\"M23 8 Q20 12 23 15\"/>", "conico": "<path class=\"f\" d=\"M8 10 H40 L29 26 H19 Z\"/><path class=\"l\" d=\"M8 10 H40 L29 26 H19 Z\"/><path class=\"l\" d=\"M19 26 V29 H29 V26\"/><path class=\"l\" d=\"M24 31 V34\"/><path class=\"f\" d=\"M14 33 H34 V38 Q34 43 29 43 H19 Q14 43 14 38 Z\"/><path class=\"l\" d=\"M14 33 H34 V38 Q34 43 29 43 H19 Q14 43 14 38 Z\"/>", "v60": "<path class=\"f\" d=\"M8 10 H40 L29 26 H19 Z\"/><path class=\"l\" d=\"M8 10 H40 L29 26 H19 Z\"/><path class=\"l\" d=\"M19 26 V29 H29 V26\"/><path class=\"l\" d=\"M40 12 Q46 12 46 16 Q46 20 38 19\"/><path class=\"l\" d=\"M15 14 L21 24\"/><path class=\"l\" d=\"M24 14 V25\"/><path class=\"l\" d=\"M33 14 L27 24\"/><path class=\"l\" d=\"M24 31 V34\"/><path class=\"f\" d=\"M14 33 H34 V38 Q34 43 29 43 H19 Q14 43 14 38 Z\"/><path class=\"l\" d=\"M14 33 H34 V38 Q34 43 29 43 H19 Q14 43 14 38 Z\"/>", "koar": "<path class=\"f\" d=\"M9 10 H39 L29 27 H19 Z\"/><path class=\"l\" d=\"M9 10 H39 L29 27 H19 Z\"/><path class=\"l\" d=\"M19 27 V29 H29 V27\"/><path class=\"l\" d=\"M14 16 H34\"/><path class=\"l\" d=\"M18 22 H30\"/><path class=\"l\" d=\"M24 31 V34\"/><path class=\"f\" d=\"M14 33 H34 V38 Q34 43 29 43 H19 Q14 43 14 38 Z\"/><path class=\"l\" d=\"M14 33 H34 V38 Q34 43 29 43 H19 Q14 43 14 38 Z\"/>", "melitta": "<path class=\"f\" d=\"M8 10 H40 L34 27 H14 Z\"/><path class=\"l\" d=\"M8 10 H40 L34 27 H14 Z\"/><path class=\"l\" d=\"M21 27 V30 H27 V27\"/><path class=\"l\" d=\"M16 14 L19 24\"/><path class=\"l\" d=\"M32 14 L29 24\"/><path class=\"l\" d=\"M8 10 L5 13\"/><path class=\"l\" d=\"M24 32 V34\"/><path class=\"f\" d=\"M14 33 H34 V38 Q34 43 29 43 H19 Q14 43 14 38 Z\"/><path class=\"l\" d=\"M14 33 H34 V38 Q34 43 29 43 H19 Q14 43 14 38 Z\"/>", "kalita": "<path class=\"f\" d=\"M8 11 H40 L36 26 H12 Z\"/><path class=\"l\" d=\"M8 11 H40 L36 26 H12 Z\"/><path class=\"l\" d=\"M8 11 L11 7 L15 11 L19 7 L23 11 L27 7 L31 11 L35 7 L39 11\"/><path class=\"g\" d=\"M19.3 23 C19.3 23.7 18.7 24.3 18 24.3 C17.3 24.3 16.7 23.7 16.7 23 C16.7 22.3 17.3 21.7 18 21.7 C18.7 21.7 19.3 22.3 19.3 23 Z\"/><path class=\"g\" d=\"M25.3 23 C25.3 23.7 24.7 24.3 24 24.3 C23.3 24.3 22.7 23.7 22.7 23 C22.7 22.3 23.3 21.7 24 21.7 C24.7 21.7 25.3 22.3 25.3 23 Z\"/><path class=\"g\" d=\"M31.3 23 C31.3 23.7 30.7 24.3 30 24.3 C29.3 24.3 28.7 23.7 28.7 23 C28.7 22.3 29.3 21.7 30 21.7 C30.7 21.7 31.3 22.3 31.3 23 Z\"/><path class=\"l\" d=\"M12 26 V29 H36 V26\"/><path class=\"l\" d=\"M24 31 V34\"/><path class=\"f\" d=\"M14 33 H34 V38 Q34 43 29 43 H19 Q14 43 14 38 Z\"/><path class=\"l\" d=\"M14 33 H34 V38 Q34 43 29 43 H19 Q14 43 14 38 Z\"/>", "chemex": "<path class=\"f\" d=\"M13 5 H35 L27 23 L37 42 H11 L21 23 Z\"/><path class=\"l\" d=\"M13 5 H35 L27 23 L37 42 H11 L21 23 Z\"/><path class=\"g\" d=\"M14.5 36 H33.5 L37 42 H11 Z\"/><path class=\"g\" d=\"M19.5 20 H28.5 V27 H19.5 Z\"/><path class=\"l\" d=\"M19.5 20 H28.5 V27 H19.5 Z\"/><path class=\"l\" d=\"M34 6 L38 4\"/>", "fluire": "<path class=\"f\" d=\"M10 7 H38 L29 21 H19 Z\"/><path class=\"l\" d=\"M10 7 H38 L29 21 H19 Z\"/><path class=\"l\" d=\"M17 10 L21 18\"/><path class=\"l\" d=\"M24 10 V19\"/><path class=\"l\" d=\"M31 10 L27 18\"/><path class=\"l\" d=\"M20 21 V24\"/><path class=\"l\" d=\"M28 21 V24\"/><path class=\"f\" d=\"M13 24 H35 V40 Q35 44 31 44 H17 Q13 44 13 40 Z\"/><path class=\"l\" d=\"M13 24 H35 V40 Q35 44 31 44 H17 Q13 44 13 40 Z\"/><path class=\"g\" d=\"M13 34 H35 V40 Q35 44 31 44 H17 Q13 44 13 40 Z\"/><path class=\"l\" d=\"M35 28 Q43 28 43 34 Q43 40 35 40\"/>", "prensa": "<path class=\"f\" d=\"M13 17 H35 V40 Q35 43 32 43 H16 Q13 43 13 40 Z\"/><path class=\"l\" d=\"M13 17 H35 V40 Q35 43 32 43 H16 Q13 43 13 40 Z\"/><path class=\"g\" d=\"M13 31 H35 V40 Q35 43 32 43 H16 Q13 43 13 40 Z\"/><path class=\"l\" d=\"M11 17 H37\"/><path class=\"l\" d=\"M24 8 V17\"/><path class=\"g\" d=\"M26.6 6 C26.6 7.4 25.4 8.6 24 8.6 C22.6 8.6 21.4 7.4 21.4 6 C21.4 4.6 22.6 3.4 24 3.4 C25.4 3.4 26.6 4.6 26.6 6 Z\"/><path class=\"l\" d=\"M26.6 6 C26.6 7.4 25.4 8.6 24 8.6 C22.6 8.6 21.4 7.4 21.4 6 C21.4 4.6 22.6 3.4 24 3.4 C25.4 3.4 26.6 4.6 26.6 6 Z\"/><path class=\"l\" d=\"M15 31 H33\"/><path class=\"l\" d=\"M35 21 Q43 21 43 29 Q43 37 35 37\"/>", "pressca": "<path class=\"f\" d=\"M14 19 H34 L32 41 Q32 44 29 44 H19 Q16 44 16 41 Z\"/><path class=\"l\" d=\"M14 19 H34 L32 41 Q32 44 29 44 H19 Q16 44 16 41 Z\"/><path class=\"g\" d=\"M15 32 H33 L32 41 Q32 44 29 44 H19 Q16 44 16 41 Z\"/><path class=\"g\" d=\"M13 14 H35 V19 H13 Z\"/><path class=\"l\" d=\"M13 14 H35 V19 H13 Z\"/><path class=\"l\" d=\"M24 6 V14\"/><path class=\"l\" d=\"M19 6 H29\"/><path class=\"l\" d=\"M29 16.5 H32\"/>", "aeropress": "<path class=\"g\" d=\"M13 5 H35 V9 H13 Z\"/><path class=\"l\" d=\"M13 5 H35 V9 H13 Z\"/><path class=\"l\" d=\"M20 9 V17\"/><path class=\"l\" d=\"M28 9 V17\"/><path class=\"f\" d=\"M17 17 H31 V34 H17 Z\"/><path class=\"l\" d=\"M17 17 H31 V34 H17 Z\"/><path class=\"l\" d=\"M17 22 H20.5\"/><path class=\"l\" d=\"M17 26 H20.5\"/><path class=\"l\" d=\"M17 30 H20.5\"/><path class=\"l\" d=\"M13 34 H35\"/><path class=\"f\" d=\"M15 36 H33 L31 43 H17 Z\"/><path class=\"l\" d=\"M15 36 H33 L31 43 H17 Z\"/>", "flair": "<path class=\"l\" d=\"M7 44 H37\"/><path class=\"l\" d=\"M12 44 V16\"/><path class=\"l\" d=\"M12 16 L40 8\"/><path class=\"g\" d=\"M44.2 7.5 C44.2 9.3 42.8 10.7 41 10.7 C39.2 10.7 37.8 9.3 37.8 7.5 C37.8 5.7 39.2 4.3 41 4.3 C42.8 4.3 44.2 5.7 44.2 7.5 Z\"/><path class=\"l\" d=\"M44.2 7.5 C44.2 9.3 42.8 10.7 41 10.7 C39.2 10.7 37.8 9.3 37.8 7.5 C37.8 5.7 39.2 4.3 41 4.3 C42.8 4.3 44.2 5.7 44.2 7.5 Z\"/><path class=\"l\" d=\"M24 13 V21\"/><path class=\"f\" d=\"M17 21 H31 V34 H17 Z\"/><path class=\"l\" d=\"M17 21 H31 V34 H17 Z\"/><path class=\"l\" d=\"M24 34 V37\"/><path class=\"f\" d=\"M17 38 H31 V44 H17 Z\"/><path class=\"l\" d=\"M17 38 H31 V44 H17 Z\"/>", "moedor": "<path class=\"g\" d=\"M14 17 H34 V22 H14 Z\"/><path class=\"l\" d=\"M14 17 H34 V22 H14 Z\"/><path class=\"f\" d=\"M16 22 H32 V40 Q32 43 29 43 H19 Q16 43 16 40 Z\"/><path class=\"l\" d=\"M16 22 H32 V40 Q32 43 29 43 H19 Q16 43 16 40 Z\"/><path class=\"l\" d=\"M16 29 H32\"/><path class=\"l\" d=\"M24 17 V9\"/><path class=\"l\" d=\"M24 9 H37\"/><path class=\"l\" d=\"M37 9 V16\"/><path class=\"g\" d=\"M39.6 18 C39.6 19.4 38.4 20.6 37 20.6 C35.6 20.6 34.4 19.4 34.4 18 C34.4 16.6 35.6 15.4 37 15.4 C38.4 15.4 39.6 16.6 39.6 18 Z\"/><path class=\"l\" d=\"M39.6 18 C39.6 19.4 38.4 20.6 37 20.6 C35.6 20.6 34.4 19.4 34.4 18 C34.4 16.6 35.6 15.4 37 15.4 C38.4 15.4 39.6 16.6 39.6 18 Z\"/>", "moedor-jarra": "<path class=\"g\" d=\"M14 17 H34 V22 H14 Z\"/><path class=\"l\" d=\"M14 17 H34 V22 H14 Z\"/><path class=\"l\" d=\"M24 17 V9\"/><path class=\"l\" d=\"M24 9 H37\"/><path class=\"l\" d=\"M37 9 V16\"/><path class=\"g\" d=\"M39.6 18 C39.6 19.4 38.4 20.6 37 20.6 C35.6 20.6 34.4 19.4 34.4 18 C34.4 16.6 35.6 15.4 37 15.4 C38.4 15.4 39.6 16.6 39.6 18 Z\"/><path class=\"l\" d=\"M39.6 18 C39.6 19.4 38.4 20.6 37 20.6 C35.6 20.6 34.4 19.4 34.4 18 C34.4 16.6 35.6 15.4 37 15.4 C38.4 15.4 39.6 16.6 39.6 18 Z\"/><path class=\"f\" d=\"M16 22 H32 L34 28 H14 Z\"/><path class=\"l\" d=\"M16 22 H32 L34 28 H14 Z\"/><path class=\"f\" d=\"M14 28 H34 V40 Q34 43 31 43 H17 Q14 43 14 40 Z\"/><path class=\"l\" d=\"M14 28 H34 V40 Q34 43 31 43 H17 Q14 43 14 40 Z\"/><path class=\"g\" d=\"M15 36 H33 V40 Q33 42 31 42 H17 Q15 42 15 40 Z\"/>", "moedor-eletrico": "<path class=\"f\" d=\"M13 5 H35 L30 18 H18 Z\"/><path class=\"l\" d=\"M13 5 H35 L30 18 H18 Z\"/><path class=\"g\" d=\"M17 10 H31 L29 16 H19 Z\"/><path class=\"f\" d=\"M12 18 H36 V38 Q36 40 34 40 H14 Q12 40 12 38 Z\"/><path class=\"l\" d=\"M12 18 H36 V38 Q36 40 34 40 H14 Q12 40 12 38 Z\"/><path class=\"g\" d=\"M32.2 27 C32.2 28.8 30.8 30.2 29 30.2 C27.2 30.2 25.8 28.8 25.8 27 C25.8 25.2 27.2 23.8 29 23.8 C30.8 23.8 32.2 25.2 32.2 27 Z\"/><path class=\"l\" d=\"M32.2 27 C32.2 28.8 30.8 30.2 29 30.2 C27.2 30.2 25.8 28.8 25.8 27 C25.8 25.2 27.2 23.8 29 23.8 C30.8 23.8 32.2 25.2 32.2 27 Z\"/><path class=\"l\" d=\"M16 25 H22\"/><path class=\"l\" d=\"M16 30 H22\"/><path class=\"l\" d=\"M22 40 V43\"/><path class=\"l\" d=\"M10 44 H38\"/>"};
 
         function escH(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
-        function imgSegura(s) { return (typeof s === 'string' && /^data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/.test(s)) ? s : DEFAULT_IMG; }
+        function fotoValida(s) { return typeof s === 'string' && /^data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/.test(s); }
+        function imgSegura(s) { return fotoValida(s) ? s : DEFAULT_IMG; }
         function normN(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim(); }
         function nomeLimpo(s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toUpperCase(); }
         function chaveIcone(nome, cat) {
@@ -1893,9 +2088,52 @@ Regras:
             } catch(e) { alert("Erro ao salvar: " + e.message); }
         }
 
-        function abrirDetalhesG(id) { const i = localData.g.find(x => x.id === id); if(!i) return; const img = imgSegura(i.photo); document.getElementById('detalhes-content').innerHTML = `<div class="flex justify-center mb-4"><img src="${img}" class="w-44 h-44 rounded-2xl object-cover border-2 border-zinc-800 shadow-2xl cursor-zoom-in" onclick="ampliarImagem('${img}')"></div><div><span class="label-gold">PRODUTOR</span><p class="text-white font-bold italic text-sm">${escH(i.prod||'--')}</p></div><div><span class="label-gold">IDENTIFICAÇÃO</span><p class="text-white font-bold italic text-sm">${escH(i.nome||'--')}</p></div><div><span class="label-gold">TORREFAÇÃO</span><p class="text-amber-500 font-bold italic text-sm">${escH(i.torrefacao||'--')}</p></div><div class="grid grid-cols-2 gap-2"><div><span class="label-gold">VARIEDADE</span><p class="text-white font-bold italic text-sm">${escH(i.variedade||'--')}</p></div><div><span class="label-gold">PROCESSO</span><p class="text-white font-bold italic text-sm">${escH(i.processo||'--')}</p></div></div><div><span class="label-gold">ALTITUDE | TORRA</span><p class="text-white font-bold italic text-sm"><span class="text-white">${escH(i.altitude||'--')}</span> | <span class="text-white">${torraDots(i.torra)}${escH(i.torra||'--')}</span></p></div>${badgeFresco(i)}${badgeAberto(i)}${dicaTorraHtml(i)}<div><span class="label-gold">NOTAS</span><p class="text-zinc-400 italic text-sm">"${escH(i.notas||'--')}"</p></div>${acoesGrao(i)}`; document.getElementById('modal-detalhes').classList.remove('hidden'); }
+        let zoomFotos = [], zoomIndice = 0;
+        function fotosDoGrao(i) {
+            const fotos = [];
+            if(fotoValida(i.photo)) fotos.push({ lado: 'frente', rotulo: 'Frente', src: i.photo });
+            if(fotoValida(i.fotoVerso)) fotos.push({ lado: 'verso', rotulo: 'Verso', src: i.fotoVerso });
+            return fotos;
+        }
+        function fotosGraoHtml(i) {
+            const fotos = fotosDoGrao(i);
+            if(!fotos.length) return '<div class="flex justify-center mb-4"><img src="' + DEFAULT_IMG + '" alt="" loading="lazy" decoding="async" class="w-44 h-44 rounded-2xl object-cover border-2 border-zinc-800 shadow-2xl"></div>';
+            return '<div class="foto-detalhes' + (fotos.length > 1 ? ' duas' : '') + '">' + fotos.map(f =>
+                '<figure class="foto-figura"><button type="button" class="foto-botao" onclick="ampliarFotoGrao(' + escH(JSON.stringify(i.id)) + ',\'' + f.lado + '\')" aria-label="Ampliar foto ' + (f.lado === 'frente' ? 'da frente' : 'do verso') + ' do pacote">' +
+                '<img src="' + f.src + '" alt="' + escH('Foto ' + (f.lado === 'frente' ? 'da frente' : 'do verso') + ' do pacote de ' + (i.nome || 'café')) + '" loading="lazy" decoding="async" class="foto-detalhe-img"></button>' +
+                '<figcaption class="foto-legenda">' + f.rotulo + '</figcaption></figure>'
+            ).join('') + '</div>';
+        }
+        function abrirDetalhesG(id) { const i = localData.g.find(x => x.id === id); if(!i) return; document.getElementById('detalhes-content').innerHTML = `${fotosGraoHtml(i)}<div><span class="label-gold">PRODUTOR</span><p class="text-white font-bold italic text-sm">${escH(i.prod||'--')}</p></div><div><span class="label-gold">IDENTIFICAÇÃO</span><p class="text-white font-bold italic text-sm">${escH(i.nome||'--')}</p></div><div><span class="label-gold">TORREFAÇÃO</span><p class="text-amber-500 font-bold italic text-sm">${escH(i.torrefacao||'--')}</p></div><div class="grid grid-cols-2 gap-2"><div><span class="label-gold">VARIEDADE</span><p class="text-white font-bold italic text-sm">${escH(i.variedade||'--')}</p></div><div><span class="label-gold">PROCESSO</span><p class="text-white font-bold italic text-sm">${escH(i.processo||'--')}</p></div></div><div><span class="label-gold">ALTITUDE | TORRA</span><p class="text-white font-bold italic text-sm"><span class="text-white">${escH(i.altitude||'--')}</span> | <span class="text-white">${torraDots(i.torra)}${escH(i.torra||'--')}</span></p></div>${badgeFresco(i)}${badgeAberto(i)}${dicaTorraHtml(i)}<div><span class="label-gold">NOTAS</span><p class="text-zinc-400 italic text-sm">"${escH(i.notas||'--')}"</p></div>${acoesGrao(i)}`; document.getElementById('modal-detalhes').classList.remove('hidden'); }
         function abrirDetalhesR(id) { const i = localData.r.find(x => x.id === id); if(!i) return; let atkH = ''; const passos = []; if(i.bloomMl > 0) passos.push({ t: 'Bloom', ml: i.bloomMl, sec: i.bloomSec, pour: i.bloomPour, obs: i.bloomObs }); (i.ataques || []).forEach((a, idx) => passos.push({ t: 'Despejo ' + (idx + (i.bloomMl > 0 ? 2 : 1)), ml: a.ml, sec: a.sec, pour: a.pour, obs: a.obs })); atkH = passos.map(p => `<p class="text-zinc-500 text-xs">${escH(p.t)}: ${escH(p.ml)} g em ${escH(p.sec)}s${p.pour ? ' (despeja ' + escH(p.pour) + 's)' : ''}</p>${p.obs ? '<p class="text-xs" style="font-style:italic">“' + escH(p.obs) + '”</p>' : ''}`).join(''); document.getElementById('detalhes-content').innerHTML = `<div><span class="label-gold">RECEITA</span><p class="text-white font-bold italic text-sm">${escH(i.nome)}</p></div>${i.metodo ? '<div class="flex items-center gap-2 mt-3">' + svgMetodo(i.metodo, catDoMetodo(i.metodo), 'mi-md') + '<span class="font-black text-sm">' + escH(i.metodo) + '</span></div>' : ''}<div class="grid grid-cols-3 gap-2"><div><span class="label-gold">RATIO</span><p class="text-white text-sm">1:${escH(i.origRatio)}</p></div><div><span class="label-gold">PÓ</span><p class="text-white text-sm">${escH(i.origPo)}g</p></div><div><span class="label-gold">TOTAL</span><p class="text-amber-500 text-sm">${escH(i.origTotal)}ml</p></div></div><div class="grid grid-cols-2 gap-2"><div><span class="label-gold">CLICKS</span><p class="text-white text-sm">${escH(i.origClicks||'--')}</p>${i.origMoedor ? '<p class="text-zinc-500 text-[10px]">' + escH(i.origMoedor) + '</p>' : ''}</div><div><span class="label-gold">TEMP</span><p class="text-white text-sm">${escH(i.origTemp||'--')}°</p></div></div>${atkH ? `<div><span class="label-gold">ETAPAS</span>${atkH}</div>` : ''}${i.fonte ? '<p class="text-zinc-500 text-xs mt-3">Fonte: ' + escH(i.fonte) + '</p>' : ''}${acoesReceita(i)}`; document.getElementById('modal-detalhes').classList.remove('hidden'); }
-        function ampliarImagem(src) { document.getElementById('img-ampliada').src = src; document.getElementById('modal-zoom').classList.remove('hidden'); }
+        function mostrarFotoZoom(lado) {
+            const idx = zoomFotos.findIndex(f => f.lado === lado);
+            if(idx >= 0) zoomIndice = idx;
+            const foto = zoomFotos[zoomIndice];
+            if(!foto) return;
+            const img = document.getElementById('img-ampliada');
+            img.src = foto.src;
+            img.alt = 'Foto ' + (foto.lado === 'frente' ? 'da frente' : 'do verso') + ' do pacote, ampliada';
+            document.getElementById('zoom-rotulo').textContent = foto.rotulo;
+            document.getElementById('zoom-alternar').classList.toggle('hidden', zoomFotos.length < 2);
+            document.getElementById('zoom-btn-frente').classList.toggle('on', foto.lado === 'frente');
+            document.getElementById('zoom-btn-verso').classList.toggle('on', foto.lado === 'verso');
+        }
+        function ampliarFotoGrao(id, lado) {
+            const i = localData.g.find(x => x.id === id);
+            if(!i) return;
+            zoomFotos = fotosDoGrao(i);
+            if(!zoomFotos.length) return;
+            mostrarFotoZoom(lado);
+            document.getElementById('modal-zoom').classList.remove('hidden');
+        }
+        function fecharZoomFoto() {
+            document.getElementById('modal-zoom').classList.add('hidden');
+            document.getElementById('img-ampliada').removeAttribute('src');
+            zoomFotos = [];
+            zoomIndice = 0;
+        }
+        function ampliarImagem(src) { zoomFotos = [{ lado: 'frente', rotulo: 'Frente', src: imgSegura(src) }]; zoomIndice = 0; mostrarFotoZoom('frente'); document.getElementById('modal-zoom').classList.remove('hidden'); }
         function toggleAuth(l) { document.getElementById('login-form').classList.toggle('hidden', !l); document.getElementById('signup-form').classList.toggle('hidden', l); }
         async function handleLogin() { try { await auth.signInWithEmailAndPassword(document.getElementById('login-email').value, document.getElementById('login-pass').value); } catch(e) { alert(e.message); } }
         async function handleSignup() { try { const res = await auth.createUserWithEmailAndPassword(document.getElementById('sign-email').value, document.getElementById('sign-pass').value); await db.collection('users').doc(res.user.uid).set({ nick: document.getElementById('sign-nick').value, type: document.getElementById('sign-type').value, email: document.getElementById('sign-email').value, uid: res.user.uid }); } catch(e) { alert(e.message); } }
