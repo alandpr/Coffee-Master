@@ -1,0 +1,22 @@
+name: Sugerir uma função
+description: Uma ideia para melhorar o preparo ou o uso do app
+title: "[sugestão] "
+labels: ["sugestão"]
+body:
+  - type: textarea
+    id: dor
+    attributes:
+      label: Qual dor do dia a dia ela resolve?
+      description: Conte a situação real preparando café.
+    validations:
+      required: true
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Como você imagina que funcionaria?
+    validations:
+      required: true
+  - type: textarea
+    id: alternativa
+    attributes:
+      label: Como você faz isso hoje, sem essa função?

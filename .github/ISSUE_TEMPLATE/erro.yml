@@ -1,0 +1,33 @@
+name: Reportar um erro
+description: Algo não funcionou como deveria no Coffee Master
+title: "[erro] "
+labels: ["erro"]
+body:
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o erro sem colar senha, chave ou dado pessoal.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava?
+    validations:
+      required: true
+  - type: input
+    id: tela
+    attributes:
+      label: Em qual tela?
+      placeholder: "Ex.: Grãos, Preparo, Diário"
+  - type: input
+    id: aparelho
+    attributes:
+      label: Aparelho e navegador
+      placeholder: "Ex.: Android, Chrome / iPhone, Safari"
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir?
+      description: Passo a passo curto, se conseguir.
