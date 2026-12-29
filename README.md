@@ -96,9 +96,9 @@ vitrine for publicada):
 
 ## Versões
 
-Resumo no [CHANGELOG.md](CHANGELOG.md). Versão atual em teste: **v14.4**
-(vitrine pública, visibilidade por item e proteções de privacidade). A
-versão em uso continua sendo a da `main` até o teste ser aprovado.
+Resumo no [CHANGELOG.md](CHANGELOG.md). Versão atual: **v14.4**, lançada
+em 2026-12-29 (vitrine pública, visibilidade por item e proteções de
+privacidade, reunindo também as fotos frente/verso e o diário da barista).
 
 ## Tecnologia
 
