@@ -1,0 +1,16 @@
+name: Dúvida de uso
+description: Pergunta sobre como usar o Coffee Master
+title: "[dúvida] "
+labels: ["dúvida"]
+body:
+  - type: textarea
+    id: duvida
+    attributes:
+      label: Qual é a sua dúvida?
+      description: Não cole senha, chave ou dado pessoal.
+    validations:
+      required: true
+  - type: input
+    id: tela
+    attributes:
+      label: Em qual tela você estava?

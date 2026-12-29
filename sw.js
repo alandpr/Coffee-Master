@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cm-v39-barista-diario-estoque';
+const CACHE_NAME = 'cm-v40-comunidade-vitrine';
 const assets = ['./', 'index.html', 'manifest.json'];
 
 self.addEventListener('install', event => {
