@@ -128,9 +128,10 @@ servidor próprio. Bibliotecas via CDN: Tailwind, Firebase e QRCode.js.
 
 ## Licença
 
-Ainda não definida pelo autor. Até lá, valem os direitos autorais padrão:
-usar o app é bem-vindo; copiar, redistribuir ou republicar o código precisa
-de autorização. Sugestões e pedidos são bem-vindos nas issues.
+O Coffee Master é distribuído sob a [licença MIT](LICENSE): você pode usar,
+copiar, modificar e redistribuir o código, mantendo o aviso de copyright e o
+texto da licença. A licença cobre o código; o nome e a identidade do Coffee
+Master não são cedidos por ela.
 
 ## Apoio
 

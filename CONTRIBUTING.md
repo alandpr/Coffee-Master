@@ -43,7 +43,9 @@ pessoal numa issue pública. Problema de segurança segue o
 
 A manutenção decide ordem e momento das melhorias, implementa em branch de
 teste, responde issues e PRs e publica versões com resumo no
-[CHANGELOG.md](CHANGELOG.md). Decisões de custo, licença e visibilidade do
+[CHANGELOG.md](CHANGELOG.md). O projeto é distribuído sob a
+[licença MIT](LICENSE); ao contribuir, você concorda que sua contribuição
+seja distribuída sob a mesma licença. Decisões de custo e visibilidade do
 repositório são do autor do projeto.
 
 ## Convivência

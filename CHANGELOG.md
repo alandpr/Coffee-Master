@@ -15,6 +15,8 @@ uso): elas aguardam teste no celular e aprovação.
   admin agora diz a verdade (não apaga conta nem dados).
 - Vitrine do GitHub: README público, guias de contribuição, segurança e
   convivência, modelos de issue/PR, rascunho de privacidade e ilustrações.
+- Licença MIT adotada para o código, com o texto completo no arquivo
+  `LICENSE` (ainda em teste, junto desta versão).
 
 ## v14.3 — em teste
 
