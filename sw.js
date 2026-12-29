@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cm-v38-foto-frente-verso';
+const CACHE_NAME = 'cm-v39-barista-diario-estoque';
 const assets = ['./', 'index.html', 'manifest.json'];
 
 self.addEventListener('install', event => {

@@ -5,7 +5,8 @@ receitas com proporção travada, preparo guiado com cronômetro por etapas,
 conversão de moagem entre moedores, importação de receita por print,
 comunidade com receitas públicas, diário de preparos e painel administrativo.
 
-Versão atual do app: **v14.2** (foto da frente e do verso do pacote).
+Versão atual do app: **v14.3** (diário da barista: resultado da xícara e
+ajuste da próxima, estoque e custo do grão, receita campeã, notas de sabor).
 
 ## Como o projeto é organizado
 
@@ -32,8 +33,8 @@ próprio: publicar é servir estes arquivos estáticos.
    (Coffee-Master → branch de teste → Testar), no celular.
 3. Só depois do teste aprovado a branch é juntada (merge) na `main`.
 4. A cada publicação, subir juntos: a versão no título do `index.html`
-   (ex.: `Coffee Master v14.2`) e o `CACHE_NAME` do `sw.js`
-   (ex.: `cm-v38-foto-frente-verso`).
+   (ex.: `Coffee Master v14.3`) e o `CACHE_NAME` do `sw.js`
+   (ex.: `cm-v39-barista-diario-estoque`).
 
 Atenção: a bancada conversa com o banco real. Navegar e conferir telas é
 seguro; cadastrar, editar ou excluir registros lá mexe nos dados de verdade.
@@ -50,6 +51,10 @@ Campos principais de cada documento:
 | `torra` | `CLARA`, `MÉDIA-CLARA`, `MÉDIA`, `MÉDIA-ESCURA` ou `ESCURA`. |
 | `data` | Data da torra (base do selo de frescor). |
 | `aberto` | Data em que o pacote foi aberto (opcional; ideal consumir em até 30 dias). |
+| `pesoPacote` | Peso do pacote em gramas (opcional; base do estoque e do custo). |
+| `estoqueRestante` | Gramas restantes estimadas (opcional; começa igual ao pacote e baixa a dose a cada preparo salvo, se a usuária confirmar). A balança real manda: dá para ajustar na edição. |
+| `precoPago` | Preço pago pelo pacote em R$ (opcional; com o peso, mostra custo por dose e por kg). |
+| `campeaLogId` | ID do registro do diário marcado como receita campeã deste grão (opcional). |
 | `notas` | Notas sensoriais. |
 | `acabou` | Se o café acabou. |
 | `photo` | Foto da **frente** do pacote, em base64 (`data:image/jpeg;base64,...`). É a foto principal: aparece na lista e nos detalhes. |
@@ -65,6 +70,28 @@ Compatibilidade: grãos antigos só têm `photo` e continuam funcionando como
 Outras coleções: `receitas`, `logs` (diário), `equipamentos` (moedores e
 métodos) e `users` (perfil). Todas usam `owner_uid` e, quando faz sentido,
 `visibilidade`.
+
+## Diário da barista (coleção `logs`)
+
+Ao concluir um preparo, além da nota e das escalas que já existiam
+(`docura`, `acidez`, `amargor`, `corpo`, de 0 a 5), o registro guarda:
+
+| Campo | Conteúdo |
+| --- | --- |
+| `resultadoXicara` | Como a xícara ficou: `acida`, `amarga`, `aguada`, `forte` ou `equilibrada` (opcional). |
+| `ajusteProxima` | O ajuste sugerido para a próxima extração, em texto (ex.: moer mais fino, água 1–2 °C mais quente). É dica: nunca altera a receita sozinho. |
+| `tagsSabor` | Notas de sabor de um toque (chocolate, caramelo, cítrico etc.), lista opcional. |
+| `baixaEstoque` | Gramas baixadas do estoque do grão neste preparo (0 se não baixou). A baixa usa transação, nunca deixa o estoque negativo e o salvamento tem trava contra toque duplo. |
+| `diag` | Título do diagnóstico do sommelier (já existia). |
+
+O “da última vez ficou X → da próxima, tente Y” aparece nos detalhes do
+grão e na tela de preparo. A receita campeã (`campeaLogId` no grão) aparece
+nos detalhes e no preparo com botão “Preparar de novo”, que carrega dose,
+água, moagem, temperatura e moedor do registro; sem campeã marcada, o app
+sugere a melhor nota do diário como “melhor até agora”, deixando claro que
+é sugestão automática. Registros antigos, sem os campos novos, continuam
+abrindo normalmente; grão sem estoque não mostra badge nem cobra
+preenchimento.
 
 ## Fotos e o limite do Firestore
 
