@@ -42,8 +42,8 @@ service cloud.firestore {
       allow delete: if ehAdmin();
     }
 
-    // Coleções com dono + visibilidade: grãos, receitas,
-    // diário de preparos e equipamentos.
+    // Coleções com dono + visibilidade: grãos e receitas.
+    // Diário e equipamentos são sempre só do dono (e do admin).
     match /cafes/{id} {
       allow read: if ehAdmin() || donoDoDoc() || (logado() && ehPublico());
       allow create: if donoDoNovo();
@@ -57,13 +57,13 @@ service cloud.firestore {
       allow delete: if donoDoDoc() || ehAdmin();
     }
     match /logs/{id} {
-      allow read: if ehAdmin() || donoDoDoc() || (logado() && ehPublico());
+      allow read: if ehAdmin() || donoDoDoc();
       allow create: if donoDoNovo();
       allow update: if (donoDoDoc() && mantemDono()) || ehAdmin();
       allow delete: if donoDoDoc() || ehAdmin();
     }
     match /equipamentos/{id} {
-      allow read: if ehAdmin() || donoDoDoc() || (logado() && ehPublico());
+      allow read: if ehAdmin() || donoDoDoc();
       allow create: if donoDoNovo();
       allow update: if (donoDoDoc() && mantemDono()) || ehAdmin();
       allow delete: if donoDoDoc() || ehAdmin();
