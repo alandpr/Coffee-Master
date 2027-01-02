@@ -1,0 +1,94 @@
+// ============================================================
+// Regras do Firestore — Coffee Master (projeto coffee-master-e1f5c)
+// Validadas localmente no emulador em 2027-01-01 (matriz anon /
+// dono / outro usuário / admin). Ver relatorio-regras-firestore.md.
+//
+// Modelo:
+// - Nada para quem não está logado (o app exige login).
+// - Grãos (cafes) e receitas: dono manda; outro usuário logado só
+//   lê o que estiver visibilidade == 'publico'.
+// - Diário (logs) e equipamentos: só o dono (e o admin).
+// - Perfil (users/{uid}): só o próprio usuário e o admin. O apelido
+//   de outros aparece via owner_nick gravado em cada item, então
+//   ninguém precisa ler o perfil alheio (que guarda o e-mail).
+// - Admin = e-mail alanpocos@gmail.com (já público no código do app).
+// - Ninguém troca o dono de um documento numa edição (exceto admin,
+//   para conseguir consertar documento antigo sem owner_uid).
+// - Documento antigo sem visibilidade é tratado como privado;
+//   sem owner_uid, só o admin alcança (não trava o Alan, que é admin).
+// ============================================================
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() {
+      return request.auth != null;
+    }
+    function ehAdmin() {
+      return logado() && request.auth.token.email == 'alanpocos@gmail.com';
+    }
+    function donoDoDoc() {
+      return logado() && resource.data.get('owner_uid', '') == request.auth.uid;
+    }
+    function donoDoNovo() {
+      return logado() && request.resource.data.get('owner_uid', '') == request.auth.uid;
+    }
+    function ehPublico() {
+      return resource.data.get('visibilidade', 'privado') == 'publico';
+    }
+    function mantemDono() {
+      return request.resource.data.get('owner_uid', '') == resource.data.get('owner_uid', '');
+    }
+    function visibilidadeValida() {
+      return request.resource.data.get('visibilidade', 'privado') in ['publico', 'privado'];
+    }
+
+    // Perfil: cada um lê/escreve o seu; admin lê todos e pode excluir
+    // o perfil (botão "Excluir perfil" do painel admin).
+    match /users/{uid} {
+      allow read: if ehAdmin() || (logado() && request.auth.uid == uid);
+      allow create: if logado() && request.auth.uid == uid
+                    && request.resource.data.get('uid', uid) == uid
+                    && request.resource.data.get('email', '') == request.auth.token.email;
+      allow update: if ehAdmin()
+                    || (logado() && request.auth.uid == uid
+                        && request.resource.data.get('uid', uid) == uid
+                        && request.resource.data.get('email', '') == resource.data.get('email', ''));
+      allow delete: if ehAdmin();
+    }
+
+    // Grãos e receitas: dono + leitura pública do que for 'publico'.
+    match /cafes/{id} {
+      allow read: if ehAdmin() || donoDoDoc() || (logado() && ehPublico());
+      allow create: if donoDoNovo() && visibilidadeValida();
+      allow update: if ehAdmin() || (donoDoDoc() && mantemDono() && visibilidadeValida());
+      allow delete: if ehAdmin() || donoDoDoc();
+    }
+    match /receitas/{id} {
+      allow read: if ehAdmin() || donoDoDoc() || (logado() && ehPublico());
+      allow create: if donoDoNovo() && visibilidadeValida();
+      allow update: if ehAdmin() || (donoDoDoc() && mantemDono() && visibilidadeValida());
+      allow delete: if ehAdmin() || donoDoDoc();
+    }
+
+    // Diário e equipamentos: sempre só do dono (e do admin, que o
+    // painel admin usa para ver/apagar registros de um usuário).
+    match /logs/{id} {
+      allow read: if ehAdmin() || donoDoDoc();
+      allow create: if donoDoNovo();
+      allow update: if ehAdmin() || (donoDoDoc() && mantemDono());
+      allow delete: if ehAdmin() || donoDoDoc();
+    }
+    match /equipamentos/{id} {
+      allow read: if ehAdmin() || donoDoDoc();
+      allow create: if donoDoNovo();
+      allow update: if ehAdmin() || (donoDoDoc() && mantemDono());
+      allow delete: if ehAdmin() || donoDoDoc();
+    }
+
+    // Todo o resto: negado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

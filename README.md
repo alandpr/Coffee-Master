@@ -2,6 +2,12 @@
 
 # Coffee Master
 
+<p align="center">
+  <a href="https://github.com/alandpr/Coffee-Master/releases"><img alt="Versão" src="https://img.shields.io/github/v/release/alandpr/Coffee-Master?label=vers%C3%A3o&color=6f4e37"></a>
+  <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/github/license/alandpr/Coffee-Master?color=6f4e37"></a>
+  <a href="https://alandpr.github.io/Coffee-Master/"><img alt="Abrir o app (PWA)" src="https://img.shields.io/badge/app-PWA%20gratuito-6f4e37"></a>
+</p>
+
 **Seu caderno de barista para café especial — do pacote à xícara perfeita.**
 
 O Coffee Master ajuda quem prepara café especial em casa a cadastrar grãos,
@@ -76,12 +82,14 @@ Ao publicar, evite foto ou nota com informação pessoal. Detalhes em
 
 ## Telas
 
-Ilustrações das telas com dados de exemplo (capturas reais entram quando a
-vitrine for publicada):
+Telas reais do app, capturadas com dados de exemplo (nenhum dado de
+usuário real):
 
-| Grãos e frescor | Preparo guiado | Diário e ajuste |
-| --- | --- | --- |
-| ![Ilustração da tela de grãos](docs/screenshots/graos.svg) | ![Ilustração do preparo guiado](docs/screenshots/preparo.svg) | ![Ilustração do diário](docs/screenshots/diario.svg) |
+| Grãos e frescor | Ficha do grão (frente e verso) |
+| --- | --- |
+| ![Tela real de grãos com selo de frescor](docs/screenshots/graos.svg) | ![Tela real da ficha do grão com foto frente e verso](docs/screenshots/ficha-grao.svg) |
+| **Preparo guiado** | **Diário e ajuste** |
+| ![Tela real do preparo guiado](docs/screenshots/preparo.svg) | ![Tela real do diário com resultado da xícara](docs/screenshots/diario.svg) |
 
 ## Pedir função, reportar erro, contribuir
 
@@ -90,6 +98,7 @@ vitrine for publicada):
   os modelos de erro, sugestão ou dúvida.
 - Quer contribuir com código? Leia o [CONTRIBUTING.md](CONTRIBUTING.md):
   mudanças nascem em branch de teste, nunca direto na `main`.
+  Começando agora? Veja as [tarefas para iniciantes](https://github.com/alandpr/Coffee-Master/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 - Problema de segurança? Veja o [SECURITY.md](SECURITY.md) e não exponha
   dados de ninguém na issue pública.
 - Convivência: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
