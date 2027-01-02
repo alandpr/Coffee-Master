@@ -23,8 +23,11 @@ detalhes depois da correção publicada.
 - Texto de usuário é escapado antes de aparecer na tela; foto só é exibida
   se for imagem embutida válida.
 - A chave opcional do Gemini fica só no aparelho da pessoa.
-- As regras de proteção do Firestore estão em proposta e teste no simulador
-  antes de valerem; até lá, o convite à comunidade é feito com cautela.
+- As regras de proteção do Firestore (`firestore.rules`) foram aplicadas
+  em 2027-01-01, depois de validadas em simulador: nada para quem não está
+  logado; diário, equipamentos e perfil só do dono (e da administração);
+  item de outra pessoa só é lido se estiver público, e só o dono edita ou
+  exclui.
 
 ## Fora de escopo
 
