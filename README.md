@@ -119,7 +119,7 @@ App web estático e instalável (PWA), sem etapa de build:
 | `sw.js` | Service worker do PWA (cache versionado a cada publicação). |
 | `manifest.json` | Manifesto do app instalável. |
 | `icon.png` | Ícone do app. |
-| `firestore.rules.proposta` | **Proposta** de regras do Firestore, ainda **não aplicada**. |
+| `firestore.rules` | Regras de proteção do banco (Firestore), **aplicadas em 2027-01-01** depois de validadas em simulador. |
 
 Dados e login ficam no Firebase (Authentication + Firestore). Não há
 servidor próprio. Bibliotecas via CDN: Tailwind, Firebase e QRCode.js.
@@ -131,8 +131,11 @@ servidor próprio. Bibliotecas via CDN: Tailwind, Firebase e QRCode.js.
   usuários se você marcar como comunidade.
 - A chave opcional do Gemini fica só no seu aparelho e só é usada para ler o
   print que você escolher enviar.
-- As regras de proteção do banco estão em revisão e teste antes de o convite
-  à comunidade ser ampliado; o rascunho honesto está em
+- As regras de proteção do banco (`firestore.rules`) foram aplicadas em
+  2027-01-01, depois de validadas em simulador: sem login não se lê nada;
+  diário, equipamentos e perfil são só do dono (e da administração, para
+  suporte); grão/receita de outra pessoa só é lido se estiver marcado como
+  comunidade (público). Detalhes em
   [docs/privacidade.md](docs/privacidade.md).
 
 ## Licença
