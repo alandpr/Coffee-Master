@@ -82,12 +82,14 @@ Ao publicar, evite foto ou nota com informação pessoal. Detalhes em
 
 ## Telas
 
-Ilustrações das telas com dados de exemplo (capturas reais entram quando a
-vitrine for publicada):
+Telas reais do app, capturadas com dados de exemplo (nenhum dado de
+usuário real):
 
-| Grãos e frescor | Preparo guiado | Diário e ajuste |
-| --- | --- | --- |
-| ![Ilustração da tela de grãos](docs/screenshots/graos.svg) | ![Ilustração do preparo guiado](docs/screenshots/preparo.svg) | ![Ilustração do diário](docs/screenshots/diario.svg) |
+| Grãos e frescor | Ficha do grão (frente e verso) |
+| --- | --- |
+| ![Tela real de grãos com selo de frescor](docs/screenshots/graos.svg) | ![Tela real da ficha do grão com foto frente e verso](docs/screenshots/ficha-grao.svg) |
+| **Preparo guiado** | **Diário e ajuste** |
+| ![Tela real do preparo guiado](docs/screenshots/preparo.svg) | ![Tela real do diário com resultado da xícara](docs/screenshots/diario.svg) |
 
 ## Pedir função, reportar erro, contribuir
 
